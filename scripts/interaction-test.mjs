@@ -238,7 +238,9 @@ async function run(viewport, label) {
       stagePosition: stageStyle.position,
       theme: [...document.body.classList].find((name) => name.startsWith('surface-theme-')),
       sections: document.querySelectorAll('#surface-main section').length,
-      productLinks: document.querySelectorAll('.product-links a').length,
+      productLinks: [...document.querySelectorAll('.product-links a')].map((anchor) => anchor.href),
+      sectionOrder: [...document.querySelectorAll('#surface-main > section')].map((section) => section.id),
+      primaryHeroLink: document.querySelector('.hero-actions .button-primary')?.getAttribute('href'),
       footerLinks: document.querySelectorAll('.site-footer a').length,
       scrollHeight: document.documentElement.scrollHeight,
       viewportHeight: window.innerHeight,
@@ -251,7 +253,15 @@ async function run(viewport, label) {
   if (surface.stageOpacity !== 1 || surface.stagePosition !== 'fixed') failures.push(`${label}: final ASCII renderer frame is not the fixed visible substrate`);
   if (!surface.portal.surface) failures.push(`${label}: final surface sample is unavailable to the interface theme`);
   if (!surface.theme?.startsWith('surface-theme-ac-')) failures.push(`${label}: sampled chroma theme was not applied`);
-  if (surface.sections < 4 || surface.productLinks !== 3 || surface.footerLinks !== 4) failures.push(`${label}: corporate information architecture is incomplete`);
+  const expectedProductLinks = [
+    'https://rezonance.carboncaste.io/',
+    'https://apps.apple.com/app/apple-store/id6768159285?pt=2149847&ct=cci-home-rezonance-dec26&mt=8',
+    'https://play.google.com/store/apps/details?id=com.resonate.mandalastainedglass',
+    'https://rezonance.carboncaste.io/support.html',
+    'https://rezonance.carboncaste.io/privacy-policy.html',
+  ];
+  if (surface.sections < 4 || JSON.stringify(surface.productLinks) !== JSON.stringify(expectedProductLinks) || surface.footerLinks !== 4) failures.push(`${label}: corporate information architecture is incomplete`);
+  if (surface.sectionOrder.join(',') !== 'top,company,work,contact' || surface.primaryHeroLink !== '#company') failures.push(`${label}: research mission is not primary`);
   if (surface.scrollHeight <= surface.viewportHeight * 2) failures.push(`${label}: corporate site is not a scrollable full site`);
   if (surface.bodyPosition !== 'static') failures.push(`${label}: body remained trapped in fixed portal mode`);
 
