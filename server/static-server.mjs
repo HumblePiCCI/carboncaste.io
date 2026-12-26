@@ -43,9 +43,11 @@ const icelandCookieName = 'iceland26_session';
 const contentTypes = new Map([
   ['.css', 'text/css; charset=utf-8'],
   ['.html', 'text/html; charset=utf-8'],
+  ['.gif', 'image/gif'],
   ['.ico', 'image/x-icon'],
   ['.js', 'text/javascript; charset=utf-8'],
   ['.json', 'application/json; charset=utf-8'],
+  ['.png', 'image/png'],
   ['.svg', 'image/svg+xml; charset=utf-8'],
   ['.txt', 'text/plain; charset=utf-8'],
   ['.webp', 'image/webp'],
@@ -78,6 +80,16 @@ const publicRootFiles = new Set([
   '/styles.css',
   '/.well-known/security.txt',
 ]);
+const publicAssemblyDemoFiles = new Set([
+  '/assembly-demo',
+  '/assembly-demo/',
+  '/assembly-demo/index.html',
+  '/assembly-demo/guide.css',
+  '/assembly-demo/guide.js',
+  '/assembly-demo/cover.png',
+  '/assembly-demo/assembly-preview.gif',
+  '/assembly-demo/part-preview.gif',
+]);
 const publicIcelandFiles = new Set([
   '/iceland26',
   '/iceland26/',
@@ -95,6 +107,7 @@ const publicIcelandFiles = new Set([
 
 function isPublicStaticPath(path) {
   return publicRootFiles.has(path)
+    || publicAssemblyDemoFiles.has(path)
     || publicIcelandFiles.has(path)
     || (path.startsWith('/iceland26/media/') && path.endsWith('.webp'))
     || path.startsWith('/dist/')
@@ -124,8 +137,9 @@ function requestDetails(url) {
 function headersFor(filePath, status = 200, requestPath = '') {
   const extension = extname(filePath).toLowerCase();
   const isIceland = requestPath.startsWith('/iceland26');
+  const isAssemblyDemo = publicAssemblyDemoFiles.has(requestPath);
   return {
-    ...(isIceland ? icelandSecurityHeaders : securityHeaders),
+    ...(isIceland || isAssemblyDemo ? icelandSecurityHeaders : securityHeaders),
     'Cache-Control': isIceland
       ? 'private, no-store'
       : (extension === '.html' ? 'no-cache' : 'public, max-age=3600'),

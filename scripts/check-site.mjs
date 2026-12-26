@@ -2,6 +2,12 @@ import { access, readFile } from 'node:fs/promises';
 
 const requiredFiles = [
   'index.html',
+  'assembly-demo/index.html',
+  'assembly-demo/guide.css',
+  'assembly-demo/guide.js',
+  'assembly-demo/cover.png',
+  'assembly-demo/assembly-preview.gif',
+  'assembly-demo/part-preview.gif',
   'privacy.html',
   'terms.html',
   'contact.html',

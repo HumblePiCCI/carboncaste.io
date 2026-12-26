@@ -16,6 +16,11 @@ const expectations = [
   ['/server/static-server.mjs', 404, 'This path ends here.'],
   ['/deploy/carboncaste-web.service', 404, 'This path ends here.'],
   ['/not-a-real-route', 404, 'This path ends here.'],
+  ['/assembly-demo/', 200, 'CARBON CASTE INC.'],
+  ['/assembly-demo/index.html', 200, 'CARBON CASTE INC.'],
+  ['/assembly-demo/guide.css', 200, ''],
+  ['/assembly-demo/guide.js', 200, ''],
+  ['/assembly-demo/not-public.js', 404, 'This path ends here.'],
 ];
 
 const failures = [];
@@ -44,6 +49,10 @@ for (const [path, expectedStatus, expectedText] of expectations) {
       const robots = response.headers.get('x-robots-tag') || '';
       if (!robots.includes('noindex')) failures.push(`${path}: must be marked noindex`);
     }
+    if (path.startsWith('/assembly-demo') && response.status === 200) {
+      const csp = response.headers.get('content-security-policy') || '';
+      if (!csp.includes("script-src 'self';") || !csp.includes("style-src 'self';") || csp.includes("'unsafe-inline'")) failures.push(`${path}: hosted demo must preserve strict local-only CSP`);
+    }
     if (path.startsWith('/iceland26')) {
       const csp = response.headers.get('content-security-policy') || '';
       const scriptDirective = csp.split(';').find((directive) => (
@@ -70,6 +79,17 @@ for (const path of [
     failures.push(`${path}: encoded traversal must return HTTP 404, received ${response.status}`);
   }
 }
+
+for (const path of ['/assembly-demo/assembly-preview.gif', '/assembly-demo/part-preview.gif']) {
+  const response = await fetch(`${baseUrl}${path}`);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  const magic = new TextDecoder().decode(bytes.slice(0, 6));
+  if (response.status !== 200 || response.headers.get('content-type') !== 'image/gif' || !magic.startsWith('GIF8')) failures.push(`${path}: expected a served GIF with image/gif MIME`);
+}
+
+const cover = await fetch(`${baseUrl}/assembly-demo/cover.png`);
+const coverBytes = new Uint8Array(await cover.arrayBuffer());
+if (cover.status !== 200 || cover.headers.get('content-type') !== 'image/png' || coverBytes.slice(0,8).join(',') !== '137,80,78,71,13,10,26,10') failures.push('assembly-demo cover: expected PNG bytes and MIME');
 
 const privateTraversal = await fetch(
   `${baseUrl}/dist/..%2ficeland26/itinerary.json`,
