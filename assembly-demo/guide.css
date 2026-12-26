@@ -45,6 +45,9 @@ button.control:disabled{opacity:.4;cursor:default}
 input[type=range]{width:100%;accent-color:#9b6035;margin:11px 0 10px}
 .controls{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .controls #play{background:#183447;color:#fff;border-color:#183447;min-width:70px}
+#placement:not([hidden]){display:flex;align-items:center;gap:10px;margin-top:10px}
+#placement-state{color:#4a5a6a;font-size:12px}
+#place{border-color:#a8784d}
 .timeline h2{font-size:20px;text-transform:none;letter-spacing:0;margin:0 0 5px}
 .timeline h2:focus{outline:2px solid #b47f42;outline-offset:3px;border-radius:2px}
 .timeline p{font-size:13px;line-height:1.55;color:#4a5a6a;margin:0}
